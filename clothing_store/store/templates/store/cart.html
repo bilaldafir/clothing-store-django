@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - DAFIRDEROUI</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo">DAFIRDEROUI</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'product_list' %}">Shop</a></li>
+                <li><a href="{% url 'stock_list' %}">Stock</a></li>
+                <li><a href="{% url 'sales_report' %}">Reports</a></li>
+                <li><a href="/admin/">Admin</a></li>
+                <li><a href="{% url 'cart_view' %}" style="color: #ff6b35;">🛒 Cart ({{ cart.get_item_count }})</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Shopping Cart</h1>
+
+        {% if cart.items.all %}
+            <div class="cart-container">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Size</th>
+                            <th>Price (MAD)</th>
+                            <th>Quantity</th>
+                            <th>Subtotal (MAD)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart.items.all %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.size|default:"N/A" }}</td>
+                            <td>{{ item.price_mad }} MAD</td>
+                            <td>
+                                <form method="POST" action="{% url 'update_cart_item' item.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="quantity-input-small">
+                                    <button type="submit" class="update-btn">Update</button>
+                                </form>
+                            </td>
+                            <td><strong>{{ item.get_subtotal_mad }} MAD</strong></td>
+                            <td><a href="{% url 'remove_from_cart' item.id %}" class="remove-btn">Remove</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    <p>Items: <strong>{{ cart.get_item_count }}</strong></p>
+                    <p class="total">Total: <strong>{{ cart.get_total_mad }} MAD</strong></p>
+                    <a href="{% url 'checkout' %}" class="checkout-btn">Proceed to Checkout</a>
+                    <a href="{% url 'product_list' %}" class="continue-shopping-btn">Continue Shopping</a>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <p>Your cart is empty</p>
+                <a href="{% url 'product_list' %}" class="cta-button">Start Shopping</a>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 DAFIRDEROUI. All rights reserved.</p>
+    </footer>
+</body>
+</html>

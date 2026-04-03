@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Report - DAFIRDEROUI</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo">DAFIRDEROUI</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'product_list' %}">Shop</a></li>
+                <li><a href="{% url 'stock_list' %}">Stock</a></li>
+                <li><a href="{% url 'sales_report' %}">Reports</a></li>
+                <li><a href="/admin/">Admin</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Sales Report</h1>
+
+        <div class="total">
+            <p>Total Sales: {{ total_sales_mad }} MAD</p>
+        </div>
+
+        <h2>Recent Sales</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Total Price (MAD)</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td>{{ sale.client.name|default:"N/A" }}</td>
+                    <td>{{ sale.product.name }}</td>
+                    <td>{{ sale.quantity }}</td>
+                    <td>{{ sale.total_price_mad }} MAD</td>
+                    <td>{{ sale.date|date:"Y-m-d H:i" }}</td>
+                    <td>{{ sale.notes }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 DAFIRDEROUI. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - DAFIRDEROUI</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'store/styles.css' %}">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo">DAFIRDEROUI</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'product_list' %}">Shop</a></li>
+                <li><a href="{% url 'stock_list' %}">Stock</a></li>
+                <li><a href="{% url 'sales_report' %}">Reports</a></li>
+                <li><a href="/admin/">Admin</a></li>
+                <li><a href="{% url 'cart_view' %}" style="color: #ff6b35;">🛒 Cart ({{ cart.get_item_count }})</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Checkout</h1>
+
+        <div class="checkout-container">
+            <div class="checkout-form">
+                <h2>Payment Method</h2>
+                <div class="payment-methods">
+                    <label><input type="radio" name="payment_method" value="card" checked> Pay with Card</label>
+                    <label><input type="radio" name="payment_method" value="whatsapp"> Pay via WhatsApp</label>
+                </div>
+
+                <h2>Billing Information</h2>
+                <form method="POST" id="checkout-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="client_name">Full Name</label>
+                        <input type="text" id="client_name" name="client_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_email">Email</label>
+                        <input type="email" id="client_email" name="client_email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client_phone">Phone Number</label>
+                        <input type="tel" id="client_phone" name="client_phone" required>
+                    </div>
+
+                    <button type="submit" class="checkout-btn" id="card-submit">Complete Order with Card</button>
+                    <a href="{% url 'cart_view' %}" class="cancel-btn">Back to Cart</a>
+                </form>
+
+                <div id="whatsapp-section" style="display:none;">
+                    <button id="whatsapp-btn" class="checkout-btn">Order via WhatsApp</button>
+                </div>
+            </div>
+
+            <div class="checkout-summary">
+                <h2>Order Summary</h2>
+                <table>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Price (MAD)</th>
+                    </tr>
+                    {% for item in cart.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.get_subtotal_mad }} MAD</td>
+                    </tr>
+                    {% endfor %}
+                    <tr style="border-top: 2px solid #333; font-weight: bold;">
+                        <td colspan="2">Total</td>
+                        <td>{{ cart.get_total_mad }} MAD</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 DAFIRDEROUI. All rights reserved.</p>
+    </footer>
+
+    <style>
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .checkout-form, .checkout-summary {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b35;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.2);
+        }
+
+        .checkout-btn {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .cancel-btn {
+            background: #ddd;
+            color: #333;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn:hover {
+            background: #ccc;
+        }
+
+        .checkout-summary table {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardRadio = document.querySelector('input[value="card"]');
+            const whatsappRadio = document.querySelector('input[value="whatsapp"]');
+            const checkoutForm = document.getElementById('checkout-form');
+            const whatsappSection = document.getElementById('whatsapp-section');
+            const cardSubmit = document.getElementById('card-submit');
+            const whatsappBtn = document.getElementById('whatsapp-btn');
+
+            function togglePayment() {
+                if (cardRadio.checked) {
+                    checkoutForm.style.display = 'block';
+                    whatsappSection.style.display = 'none';
+                } else {
+                    checkoutForm.style.display = 'none';
+                    whatsappSection.style.display = 'block';
+                }
+            }
+
+            cardRadio.addEventListener('change', togglePayment);
+            whatsappRadio.addEventListener('change', togglePayment);
+
+            whatsappBtn.addEventListener('click', function() {
+                fetch('/api/whatsapp-order/')
+                    .then(response => response.json())
+                    .then(data => {
+                        window.open(data.whatsapp_url, '_blank');
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

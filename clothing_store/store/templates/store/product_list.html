@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - DAFIRDEROUI</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo">DAFIRDEROUI</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'product_list' %}">Shop</a></li>
+                <li><a href="{% url 'stock_list' %}">Stock</a></li>
+                <li><a href="{% url 'sales_report' %}">Reports</a></li>
+                <li><a href="/admin/">Admin</a></li>
+                <li><a href="{% url 'cart_view' %}" style="color: #ff6b35;">🛒 Cart ({{ cart_count }})</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Our Collection</h1>
+
+        <div class="filters">
+            <h3>Filter by Category</h3>
+            <div class="filter-buttons">
+                <a href="{% url 'product_list' %}" class="filter-btn{% if not selected_category %} active{% endif %}">All</a>
+                {% for category in categories %}
+                <a href="{% url 'product_list' %}?category={{ category.id }}" class="filter-btn{% if selected_category == category.id|stringformat:'s' %} active{% endif %}">{{ category.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="products">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-image">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <div style="height: 250px; background: linear-gradient(45deg, #f0f0f0, #e0e0e0); display: flex; align-items: center; justify-content: center; color: #666;">No Image</div>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3><a href="{% url 'product_detail' pk=product.pk %}">{{ product.name }}</a></h3>
+                    <div class="product-price">{{ product.price_mad }} MAD</div>
+                    <div class="product-meta">
+                        <span>Size: {{ product.size|default:"N/A" }}</span>
+                        <span>Stock: {{ product.stock }}</span>
+                    </div>
+                    <button class="add-to-cart">Add to Cart</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 DAFIRDEROUI. All rights reserved.</p>
+    </footer>
+
+    <div class="scroll-to-top" id="scrollToTop">↑</div>
+
+    <script>
+        // Scroll to top functionality
+        window.addEventListener('scroll', function() {
+            const scrollButton = document.getElementById('scrollToTop');
+            if (window.pageYOffset > 300) {
+                scrollButton.classList.add('show');
+            } else {
+                scrollButton.classList.remove('show');
+            }
+        });
+
+        document.getElementById('scrollToTop').addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

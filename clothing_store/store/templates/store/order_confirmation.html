@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - DAFIRDEROUI</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo">DAFIRDEROUI</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'product_list' %}">Shop</a></li>
+                <li><a href="{% url 'stock_list' %}">Stock</a></li>
+                <li><a href="{% url 'sales_report' %}">Reports</a></li>
+                <li><a href="/admin/">Admin</a></li>
+                <li><a href="{% url 'cart_view' %}" style="color: #ff6b35;">🛒 Cart (0)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="confirmation-container">
+            <div class="success-message">
+                <h1>✓ Order Confirmed!</h1>
+                <p>Thank you for your purchase</p>
+            </div>
+
+            <div class="confirmation-details">
+                <h2>Order Details</h2>
+                <div class="detail-group">
+                    <p><strong>Customer Name:</strong> {{ client.name }}</p>
+                    <p><strong>Email:</strong> {{ client.email }}</p>
+                    <p><strong>Phone:</strong> {{ client.phone }}</p>
+                </div>
+            </div>
+
+            <div class="next-steps">
+                <h2>What's Next?</h2>
+                <p>Your order has been successfully placed. You will receive a confirmation email shortly.</p>
+                <a href="{% url 'home' %}" class="cta-button">Continue Shopping</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 DAFIRDEROUI. All rights reserved.</p>
+    </footer>
+
+    <style>
+        .confirmation-container {
+            max-width: 600px;
+            margin: 3rem auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .success-message h1 {
+            font-size: 2.5rem;
+            margin: 0;
+        }
+
+        .confirmation-details {
+            text-align: left;
+            margin: 2rem 0;
+        }
+
+        .confirmation-details h2 {
+            color: #1a1a1a;
+            margin-bottom: 1rem;
+        }
+
+        .detail-group {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .next-steps {
+            margin-top: 2rem;
+        }
+
+        .next-steps h2 {
+            color: #1a1a1a;
+        }
+    </style>
+</body>
+</html>

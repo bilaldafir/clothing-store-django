@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} - DAFIRDEROUI</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'store/styles.css' %}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo">DAFIRDEROUI</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'product_list' %}">Shop</a></li>
+                <li><a href="{% url 'stock_list' %}">Stock</a></li>
+                <li><a href="{% url 'sales_report' %}">Reports</a></li>
+                <li><a href="/admin/">Admin</a></li>
+                <li><a href="{% url 'cart_view' %}" style="color: #ff6b35;">🛒 Cart ({{ cart_count }})</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="product-detail">
+            <div class="product-gallery">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="main-image">
+                {% else %}
+                <div class="main-image" style="background: linear-gradient(45deg, #f0f0f0, #e0e0e0); display: flex; align-items: center; justify-content: center; color: #666; height: 400px;">No Image</div>
+                {% endif %}
+            </div>
+
+            <div class="product-info-detail">
+                <h1>{{ product.name }}</h1>
+                <div class="product-price-detail">{{ product.price_mad }} MAD</div>
+
+                <div class="product-description">
+                    <p><strong>Category:</strong> {{ product.category.name }}</p>
+                    <p><strong>Stock:</strong> <span {% if product.stock <= 5 %}style="color: #ff6b35;"{% endif %}>{{ product.stock }}</span></p>
+                    <p><strong>Description:</strong> {{ product.description|default:"No description available." }}</p>
+                    <p><strong>Added:</strong> {{ product.created_at|date:"M d, Y" }}</p>
+                </div>
+
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+                    
+                    <div class="size-selector">
+                        <h3>Select Size</h3>
+                        <div class="size-options">
+                            <label><input type="radio" name="size" value="S"> S</label>
+                            <label><input type="radio" name="size" value="M"> M</label>
+                            <label><input type="radio" name="size" value="L"> L</label>
+                            <label><input type="radio" name="size" value="XL"> XL</label>
+                        </div>
+                    </div>
+
+                    <div class="quantity-selector">
+                        <h3>Quantity</h3>
+                        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="quantity-input" required>
+                    </div>
+
+                    <button type="submit" class="add-to-cart-large" {% if product.stock == 0 %}disabled{% endif %}>
+                        {% if product.stock > 0 %}
+                            Add to Cart
+                        {% else %}
+                            Out of Stock
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 DAFIRDEROUI. All rights reserved.</p>
+    </footer>
+
+    <div class="scroll-to-top" id="scrollToTop">↑</div>
+
+    <script>
+        // Scroll to top functionality
+        window.addEventListener('scroll', function() {
+            const scrollButton = document.getElementById('scrollToTop');
+            if (window.pageYOffset > 300) {
+                scrollButton.classList.add('show');
+            } else {
+                scrollButton.classList.remove('show');
+            }
+        });
+
+        document.getElementById('scrollToTop').addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
